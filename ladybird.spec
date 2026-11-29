@@ -1,6 +1,6 @@
 %global debug_package %{nil}
-%global tag 2026.48.0
-# Commit: 5eb636e3ecfac0bdfdc6d56558cba8ac9b71d514
+%global tag 2026.48.1
+# Commit: 0256d26e58ac5ef6c8ac66d0a526b3bb39ff0834
 %global toolchain clang
 %global _lto_cflags %{nil}
 %define _build_id_links none
@@ -159,6 +159,9 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/org.ladyb
 %{_datadir}/metainfo/org.ladybird.Ladybird.metainfo.xml
 
 %changelog
+* Sun Nov 29 2026 FurqanHun <furqanhun@proton.me> - 2026.48.1-1
+- Update to release tag 2026.48.1
+
 * Thu Nov 26 2026 FurqanHun <furqanhun@proton.me> - 2026.48.0-1
 - Update to release tag 2026.48.0
 - Drop Cargo 1.100+ FFI header backport (included upstream)
