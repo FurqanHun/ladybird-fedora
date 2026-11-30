@@ -1,6 +1,6 @@
 %global debug_package %{nil}
-%global tag 2026.48.1
-# Commit: 0256d26e58ac5ef6c8ac66d0a526b3bb39ff0834
+%global tag 2026.48.2
+# Commit: 962a077f55ae063fd1e5ef529ac1c22a87972af5
 %global toolchain clang
 %global _lto_cflags %{nil}
 %define _build_id_links none
@@ -159,6 +159,9 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/org.ladyb
 %{_datadir}/metainfo/org.ladybird.Ladybird.metainfo.xml
 
 %changelog
+* Mon Nov 30 2026 FurqanHun <furqanhun@proton.me> - 2026.48.2-1
+- Update to release tag 2026.48.2
+
 * Sun Nov 29 2026 FurqanHun <furqanhun@proton.me> - 2026.48.1-1
 - Update to release tag 2026.48.1
 
