@@ -1,6 +1,6 @@
 %global debug_package %{nil}
-%global tag 2026.48.2
-# Commit: 962a077f55ae063fd1e5ef529ac1c22a87972af5
+%global tag 2026.49.0
+# Commit: 3165fa15b252ae1c68c7ff9a24f06e8b9107a6f6
 %global toolchain clang
 %global _lto_cflags %{nil}
 %define _build_id_links none
@@ -50,6 +50,7 @@ BuildRequires:  glslang
 BuildRequires:  libdrm-devel
 BuildRequires:  libglvnd-devel
 BuildRequires:  libavcodec-free
+BuildRequires:  pipewire-devel
 BuildRequires:  pulseaudio-libs-devel
 BuildRequires:  xcb-util-wm-devel
 BuildRequires:  qt6-qtbase-devel
@@ -120,9 +121,6 @@ cmake --build Build -j%{?_smp_build_ncpus}
 %install
 DESTDIR=%{buildroot} cmake --install Build
 
-# Create lowercase symlink for convenience
-ln -sf Ladybird %{buildroot}%{_bindir}/ladybird
-
 # Remove standalone developer test utilities not needed in browser package
 rm -f %{buildroot}%{_bindir}/js
 rm -f %{buildroot}%{_bindir}/wasm
@@ -159,6 +157,11 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/org.ladyb
 %{_datadir}/metainfo/org.ladybird.Ladybird.metainfo.xml
 
 %changelog
+* Thu Dec 03 2026 FurqanHun <furqanhun@proton.me> - 2026.49.0-1
+- Update to release tag 2026.49.0
+- Add pipewire-devel BuildRequires for CameraServer
+- Drop bindir lowercase symlink (upstream renamed Ladybird to ladybird)
+
 * Mon Nov 30 2026 FurqanHun <furqanhun@proton.me> - 2026.48.2-1
 - Update to release tag 2026.48.2
 
