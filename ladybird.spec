@@ -7,11 +7,19 @@
 %define _find_debuginfo_dwz_opts %{nil}
 %define _binary_payload w9T0.xzdio
 %global __provides_exclude_from ^%{_libdir}/.*$
+# The Distribution preset links ICU dynamically and bundles vcpkg's ICU 78.3 into the libdir.
+# Fedora 45 ships the same ICU 78.3, so it provides the bundled sonames and we can use the
+# system copy (see the install section). Fedora 43/44 only ship ICU 77.1 and nothing provides
+# libicu*.so.78, so those releases must keep the bundled ICU or the binaries cannot resolve it.
+%if 0%{?fedora} >= 45
+%global __requires_exclude ^(libav.*-ladybird|libswresample-ladybird|libdwarf).*$
+%else
 %global __requires_exclude ^(libav.*-ladybird|libswresample-ladybird|libicu.*|libdwarf).*$
+%endif
 
 Name:           ladybird
 Version:        %{tag}
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        A truly independent web browser with a novel engine
 License:        BSD-2-Clause
 URL:            https://ladybird.org/
@@ -138,6 +146,11 @@ rm -f %{buildroot}%{_libdir}/libdbus-1.so*
 rm -f %{buildroot}%{_libdir}/libunistring.so*
 rm -f %{buildroot}%{_libdir}/libidn2.so*
 
+# Fedora 45+: delete the bundled ICU so it doesn't collide with the system copy (see above).
+%if 0%{?fedora} >= 45
+rm -f %{buildroot}%{_libdir}/libicu*.so*
+%endif
+
 # Keep symbol tables for readable crash backtraces in pre-alpha; uncomment to strip:
 # find %{buildroot}%{_bindir} %{buildroot}%{_libexecdir} -type f -exec strip --strip-all {} + 2>/dev/null || :
 
@@ -157,6 +170,10 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/org.ladyb
 %{_datadir}/metainfo/org.ladybird.Ladybird.metainfo.xml
 
 %changelog
+* Fri Dec 04 2026 FurqanHun <furqanhun@proton.me> - 2026.49.0-2
+- Drop bundled ICU on Fedora 45+ to prevent file conflicts with system libicu
+- Keep bundled ICU on Fedora 43/44, which still ship ICU 77
+
 * Thu Dec 03 2026 FurqanHun <furqanhun@proton.me> - 2026.49.0-1
 - Update to release tag 2026.49.0
 - Add pipewire-devel BuildRequires for CameraServer
