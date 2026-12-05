@@ -1,25 +1,17 @@
 %global debug_package %{nil}
-%global tag 2026.49.0
-# Commit: 3165fa15b252ae1c68c7ff9a24f06e8b9107a6f6
+%global tag 2026.49.1
+# Commit: 621938ed4f505f31384db75d246e44a4b3b0a117
 %global toolchain clang
 %global _lto_cflags %{nil}
 %define _build_id_links none
 %define _find_debuginfo_dwz_opts %{nil}
 %define _binary_payload w9T0.xzdio
-%global __provides_exclude_from ^%{_libdir}/.*$
-# The Distribution preset links ICU dynamically and bundles vcpkg's ICU 78.3 into the libdir.
-# Fedora 45 ships the same ICU 78.3, so it provides the bundled sonames and we can use the
-# system copy (see the install section). Fedora 43/44 only ship ICU 77.1 and nothing provides
-# libicu*.so.78, so those releases must keep the bundled ICU or the binaries cannot resolve it.
-%if 0%{?fedora} >= 45
-%global __requires_exclude ^(libav.*-ladybird|libswresample-ladybird|libdwarf).*$
-%else
+%global __provides_exclude_from ^%{_libdir}/ladybird/.*$
 %global __requires_exclude ^(libav.*-ladybird|libswresample-ladybird|libicu.*|libdwarf).*$
-%endif
 
 Name:           ladybird
 Version:        %{tag}
-Release:        2%{?dist}
+Release:        1%{?dist}
 Summary:        A truly independent web browser with a novel engine
 License:        BSD-2-Clause
 URL:            https://ladybird.org/
@@ -68,6 +60,8 @@ BuildRequires:  qt6-qtwayland-devel
 BuildRequires:  desktop-file-utils
 BuildRequires:  libappstream-glib
 
+Requires:       ca-certificates
+Requires:       fontconfig
 Requires:       liberation-mono-fonts
 Requires:       liberation-sans-fonts
 Requires:       liberation-serif-fonts
@@ -109,7 +103,7 @@ cmake --preset Distribution -B Build \
     -DENABLE_INSTALL_FREEDESKTOP_FILES=ON \
     -DENABLE_INSTALL_HEADERS=OFF \
     -DCMAKE_INSTALL_PREFIX=%{_prefix} \
-    -DCMAKE_INSTALL_LIBDIR=%{_libdir} \
+    -DCMAKE_INSTALL_LIBDIR=%{_lib}/ladybird \
     -DCMAKE_INSTALL_LIBEXECDIR=libexec \
     -DCMAKE_EXE_LINKER_FLAGS="-Wl,--exclude-libs,ALL" || {
         echo "=== CMAKE / VCPKG INSTALL FAILED ==="
@@ -138,18 +132,13 @@ rm -rf %{buildroot}%{_datadir}/Ladybird
 rm -f %{buildroot}%{_datadir}/Lagom/*.cmake
 
 # Clean up static libraries and stray COMMIT file not needed in binary package
-rm -f %{buildroot}%{_libdir}/*.a
+rm -f %{buildroot}%{_libdir}/ladybird/*.a
 rm -f %{buildroot}%{_prefix}/COMMIT
 
 # Remove duplicate shared libraries already provided by Fedora base packages
-rm -f %{buildroot}%{_libdir}/libdbus-1.so*
-rm -f %{buildroot}%{_libdir}/libunistring.so*
-rm -f %{buildroot}%{_libdir}/libidn2.so*
-
-# Fedora 45+: delete the bundled ICU so it doesn't collide with the system copy (see above).
-%if 0%{?fedora} >= 45
-rm -f %{buildroot}%{_libdir}/libicu*.so*
-%endif
+rm -f %{buildroot}%{_libdir}/ladybird/libdbus-1.so*
+rm -f %{buildroot}%{_libdir}/ladybird/libunistring.so*
+rm -f %{buildroot}%{_libdir}/ladybird/libidn2.so*
 
 # Keep symbol tables for readable crash backtraces in pre-alpha; uncomment to strip:
 # find %{buildroot}%{_bindir} %{buildroot}%{_libexecdir} -type f -exec strip --strip-all {} + 2>/dev/null || :
@@ -162,7 +151,7 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/org.ladyb
 %doc README.md
 %{_bindir}/*
 %{_libexecdir}/*
-%{_libdir}/*
+%{_libdir}/ladybird/
 %{_datadir}/Lagom/
 %{_datadir}/applications/org.ladybird.Ladybird.desktop
 %{_datadir}/icons/hicolor/*/apps/org.ladybird.Ladybird.*
@@ -170,6 +159,11 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/org.ladyb
 %{_datadir}/metainfo/org.ladybird.Ladybird.metainfo.xml
 
 %changelog
+* Sat Dec 05 2026 FurqanHun <furqanhun@proton.me> - 2026.49.1-1
+- Update to release tag 2026.49.1
+- Add ca-certificates and fontconfig to Requires (matching upstream packaging.cmake)
+- Install bundled shared libraries into private %%{_libdir}/ladybird via RPATH to avoid conflicts across Fedora versions
+
 * Fri Dec 04 2026 FurqanHun <furqanhun@proton.me> - 2026.49.0-2
 - Drop bundled ICU on Fedora 45+ to prevent file conflicts with system libicu
 - Keep bundled ICU on Fedora 43/44, which still ship ICU 77
