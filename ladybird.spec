@@ -1,6 +1,6 @@
 %global debug_package %{nil}
-%global tag 2026.49.1
-# Commit: 621938ed4f505f31384db75d246e44a4b3b0a117
+%global tag 2026.49.2
+# Commit: 644a06c792919bb565c5be0ca1f76de49fd60783
 %global toolchain clang
 %global _lto_cflags %{nil}
 %define _build_id_links none
@@ -95,6 +95,8 @@ cargo fetch --locked --manifest-path Libraries/LibJS/Flap/Cargo.toml
 # Bootstrap vcpkg toolchain for the Distribution preset
 python3 ./Meta/ladybird.py vcpkg --preset Distribution
 
+# The package manager (dnf/Copr) owns updates, so don't let the browser query upstream's release feed.
+# Keep bundled libraries private so they never shadow or conflict with system copies.
 cmake --preset Distribution -B Build \
     -DCMAKE_C_COMPILER=clang \
     -DCMAKE_CXX_COMPILER=clang++ \
@@ -102,6 +104,7 @@ cmake --preset Distribution -B Build \
     -DLADYBIRD_BASELINE_CPU_TARGET=ON \
     -DENABLE_INSTALL_FREEDESKTOP_FILES=ON \
     -DENABLE_INSTALL_HEADERS=OFF \
+    -DLADYBIRD_ENABLE_UPDATE_CHECK=OFF \
     -DCMAKE_INSTALL_PREFIX=%{_prefix} \
     -DCMAKE_INSTALL_LIBDIR=%{_lib}/ladybird \
     -DCMAKE_INSTALL_LIBEXECDIR=libexec \
@@ -140,6 +143,15 @@ rm -f %{buildroot}%{_libdir}/ladybird/libdbus-1.so*
 rm -f %{buildroot}%{_libdir}/ladybird/libunistring.so*
 rm -f %{buildroot}%{_libdir}/ladybird/libidn2.so*
 
+# Mark the package kind and build target for install-method detection and system reports.
+# This still drives the restart prompt after dnf upgrades even though the update checker is disabled.
+# Upstream's CPack writes these during packaging, but a plain cmake --install does not.
+install -d %{buildroot}%{_datadir}/Lagom
+printf 'RPM\n' > %{buildroot}%{_datadir}/Lagom/package-format
+if [ -r /etc/os-release ]; then
+    grep -E '^(ID|VERSION_ID)=' /etc/os-release > %{buildroot}%{_datadir}/Lagom/package-target || :
+fi
+
 # Keep symbol tables for readable crash backtraces in pre-alpha; uncomment to strip:
 # find %{buildroot}%{_bindir} %{buildroot}%{_libexecdir} -type f -exec strip --strip-all {} + 2>/dev/null || :
 
@@ -159,6 +171,11 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/org.ladyb
 %{_datadir}/metainfo/org.ladybird.Ladybird.metainfo.xml
 
 %changelog
+* Tue Dec 08 2026 FurqanHun <furqanhun@proton.me> - 2026.49.2-1
+- Update to release tag 2026.49.2
+- Disable the upstream in-browser update checker; dnf/Copr owns updates
+- Ship package-format/package-target markers so Ladybird still detects the RPM install method
+
 * Sat Dec 05 2026 FurqanHun <furqanhun@proton.me> - 2026.49.1-1
 - Update to release tag 2026.49.1
 - Add ca-certificates and fontconfig to Requires (matching upstream packaging.cmake)
