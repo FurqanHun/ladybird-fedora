@@ -34,13 +34,11 @@ sudo dnf install ladybird
 
 ## Why Rawhide is Not Supported (Yet)
 
-There are two main reasons:
+The remaining blocker is Rust's `-Dwarnings`. Upstream still passes `-Dwarnings` to `rustc` by default in `Meta/CMake/rust_crate.cmake`. Rawhide ships the newest Rust, and whenever a new Rust release deprecates an API, rustc emits a warning that `-Dwarnings` turns into a hard error, even though the code still works. This can be patched by adding `-Adeprecated`, but it is cleaner to wait for upstream to relax that flag for distribution builds.
 
-First is rust and `-Dwarnings`. upstream ladybird passes `-Dwarnings` to `rustc` by default in their cmake files (`Meta/CMake/rust_crate.cmake`). Rawhide ships the newest compiler versions, and whenever a new rust release deprecates an api, rustc throws a warning. even though the code works completely fine, `-Dwarnings` treats any warning as a hard error and kills the build. we can patch this pretty easily by passing `-Adeprecated` so it ignores deprecation warnings, but it's cleaner to wait for upstream to relax it.
+The earlier Cargo 1.100 problem is fixed upstream: `Meta/CMake/sync_rust_ffi_header.cmake` now understands both the old `<crate>-<hash>/root-output` layout and the newer `<crate>/<hash>/run/root-output` layout. No `%prep` backport is needed anymore.
 
-The second thing was cargo 1.100. cargo dropped an internal cache file called `root-output`, which cmake (`Meta/CMake/sync_rust_ffi_header.cmake`) was expecting to find `RustFFI.h`. upstream actually fixed this on master (commit `349b655`), but didn't cherry-pick it into the `2026.47.7` alpha tag. and since fedora pushed cargo 1.100 to fedora 43, 44, and 45 as well, I just backported that cmake fix in `%prep` so the build doesn't crash on cargo.
-
-So until upstream adds a way to relax `-Dwarnings` for distro builds (or I decide to patch in `-Adeprecated`), rawhide builds will stay paused (for now atleast). Fedora 43, 44, and 45 work fine.
+So rawhide builds stay paused until upstream adds a way to relax `-Dwarnings` (or I decide to patch in `-Adeprecated`). Fedora 43, 44, and 45 work fine.
 
 ---
 

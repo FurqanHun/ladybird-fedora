@@ -1,6 +1,6 @@
 %global debug_package %{nil}
-%global tag 2026.49.2
-# Commit: 644a06c792919bb565c5be0ca1f76de49fd60783
+%global tag 2026.50.0
+# Commit: 57ec557d3d55b4c59cde392bec02949a0eae32de
 %global toolchain clang
 %global _lto_cflags %{nil}
 %define _build_id_links none
@@ -171,6 +171,9 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/org.ladyb
 %{_datadir}/metainfo/org.ladybird.Ladybird.metainfo.xml
 
 %changelog
+* Wed Dec 09 2026 FurqanHun <furqanhun@proton.me> - 2026.50.0-1
+- Update to release tag 2026.50.0
+
 * Tue Dec 08 2026 FurqanHun <furqanhun@proton.me> - 2026.49.2-1
 - Update to release tag 2026.49.2
 - Disable the upstream in-browser update checker; dnf/Copr owns updates
