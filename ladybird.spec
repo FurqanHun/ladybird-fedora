@@ -1,6 +1,6 @@
 %global debug_package %{nil}
-%global tag 2026.50.2
-# Commit: d43b0f6e43e4be440db2fd6a34e4b9d38c64eaf4
+%global tag 2026.51.0
+%global commit 1f642808437bbb82640466cda88e9be609b08755
 %global toolchain clang
 %global _lto_cflags %{nil}
 %define _build_id_links none
@@ -77,6 +77,8 @@ This package is built from official release tag %{tag}.
 
 %prep
 %autosetup -p1 -n %{name}-%{tag}
+# Source tarballs have no .git metadata; provide REVISION so about:version/build info records the release commit.
+printf '%s\n' '%{commit}' > REVISION
 
 %build
 # Clear conflicting distribution flags that break vcpkg internal ports
@@ -171,6 +173,10 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/org.ladyb
 %{_datadir}/metainfo/org.ladybird.Ladybird.metainfo.xml
 
 %changelog
+* Wed Dec 16 2026 FurqanHun <furqanhun@proton.me> - 2026.51.0-1
+- Update to release tag 2026.51.0
+- Write REVISION from the release commit so about:version records the build commit
+
 * Sun Dec 13 2026 FurqanHun <furqanhun@proton.me> - 2026.50.2-1
 - Update to release tag 2026.50.2
 
