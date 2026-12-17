@@ -1,6 +1,6 @@
 %global debug_package %{nil}
-%global tag 2026.51.0
-%global commit 1f642808437bbb82640466cda88e9be609b08755
+%global tag 2026.51.1
+%global commit e73588885f7352287e4211c1596f8a8283cd9472
 %global toolchain clang
 %global _lto_cflags %{nil}
 %define _build_id_links none
@@ -173,6 +173,9 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/org.ladyb
 %{_datadir}/metainfo/org.ladybird.Ladybird.metainfo.xml
 
 %changelog
+* Thu Dec 17 2026 FurqanHun <furqanhun@proton.me> - 2026.51.1-1
+- Update to release tag 2026.51.1
+
 * Wed Dec 16 2026 FurqanHun <furqanhun@proton.me> - 2026.51.0-1
 - Update to release tag 2026.51.0
 - Write REVISION from the release commit so about:version records the build commit
